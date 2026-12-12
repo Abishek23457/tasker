@@ -4,7 +4,8 @@ import * as I from "lucide-react";
 import Papa from "papaparse";
 import "@fontsource-variable/inter/index.css";
 import "./style.css";
-const spaces = ["Personal", "Company", "Home"],
+import { Team, Account, Live, Activity } from "./team.jsx";
+const allSpaces = ["Personal", "Company", "Home"],
   icons = {
     Today: I.Sun,
     Calendar: I.CalendarDays,
@@ -49,7 +50,7 @@ function seed() {
         rev: 1,
         ...extra,
       });
-  for (let s of spaces.slice(1))
+  for (let s of allSpaces.slice(1))
     for (let n of ["Maya", "Arjun"]) add("member", n, s);
   add("project", "Website redesign", "Company");
   [
@@ -63,7 +64,7 @@ function seed() {
     "Kitchen cleanup",
     "Prepare launch notes",
   ].forEach((title, i) =>
-    add("task", title, spaces[[0, 1, 1, 0, 1, 2, 0, 2, 1][i]], {
+    add("task", title, allSpaces[[0, 1, 1, 0, 1, 2, 0, 2, 1][i]], {
       date: date(),
       start: [
         "07:00",
@@ -105,7 +106,7 @@ function exportLedger(entries) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
-const initial = JSON.parse(localStorage.records || "null") || seed();
+const online = location.protocol !== "file:" && !import.meta.env.DEV;
 function Btn({ icon: Icon, children, ...props }) {
   return (
     <button type="button" {...props}>
@@ -117,17 +118,23 @@ function Btn({ icon: Icon, children, ...props }) {
 function Avatar({ name }) {
   return <span className="avatar">{name.slice(0, 2).toUpperCase()}</span>;
 }
-function App() {
-  const [records, set] = state(initial),
+function App({ team }) {
+  const spaces = team ? ["Personal", ...team.scopes] : allSpaces;
+  const [offlineRecords, set] = state(() =>
+      team ? [] : JSON.parse(localStorage.records || "null") || seed(),
+    ),
+    records = team?.records || offlineRecords,
     [page, nav] = state("Today"),
     [d, D] = state(date()),
     [modal, M] = state(null),
     [filter, F] = state("All spaces"),
     [q, Q] = state(""),
     [collapsed, C] = state(false),
-    [name, N] = state(localStorage.profile || "Alex"),
+    [name, N] = state(team?.name || localStorage.profile || "Alex"),
     [now, T] = state(Date.now()),
-    [timer, R] = state(JSON.parse(localStorage.timer || "null")),
+    [timer, R] = state(() =>
+      team ? null : JSON.parse(localStorage.timer || "null"),
+    ),
     [notice, B] = state(""),
     [project, P] = state("All projects"),
     [month, U] = state(date().slice(0, 7));
@@ -155,17 +162,21 @@ function App() {
       date(i - ((day(d).getDay() + 6) % 7), day(d)),
     );
   function go(p) {
+    if (innerWidth <= 950) C(false);
     nav(p);
     D(today);
     F("All spaces");
     P("All projects");
     M(null);
   }
-  function save(...changes) {
+  async function save(...changes) {
+    if (team)
+      return team.save(changes.map((r) => ({ ...r, id: r.id || uid() })));
     set((old) => [
       ...old.filter((a) => !changes.some((b) => a.id === b.id)),
       ...changes.map((r) => ({ ...r, id: r.id || uid(), rev: Date.now() })),
     ]);
+    return true;
   }
   function edit(type, r = {}) {
     M({
@@ -192,10 +203,10 @@ function App() {
     R(null);
   }
   useEffect(() => {
-    localStorage.records = JSON.stringify(records);
+    if (!team) localStorage.records = JSON.stringify(records);
   }, [records]);
   useEffect(() => {
-    localStorage.timer = JSON.stringify(timer);
+    if (!team) localStorage.timer = JSON.stringify(timer);
   }, [timer]);
   useEffect(() => {
     let id = setInterval(() => T(Date.now()), 1000);
@@ -485,6 +496,7 @@ function App() {
                   </div>
                 ))}
             </section>
+            {team && <Activity team={team} />}
           </aside>
         </div>
       </>
@@ -671,9 +683,40 @@ function App() {
   function content() {
     if (page === "Today") return dashboard();
     if (page === "Finance") return finance("Personal");
+    if (page === "Settings" && team) return <Account team={team} />;
     if (page === "Settings")
       return (
         <section>
+          {window.orbit?.connect && (
+            <>
+              <h3>Team server</h3>
+              <p>
+                Open the shared workspace in a separate window. Local records
+                stay on this device.
+              </p>
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  const url = e.target.server.value;
+                  try {
+                    await window.orbit.connect(url);
+                    localStorage.server = url;
+                  } catch {
+                    B("Enter a trusted HTTPS server address or localhost.");
+                  }
+                }}
+              >
+                <input
+                  name="server"
+                  type="url"
+                  placeholder="https://orbit.example.org"
+                  required
+                  defaultValue={localStorage.server || ""}
+                />
+                <button className="primary">Connect to server</button>
+              </form>
+            </>
+          )}
           <h3>Your profile</h3>
           <p>
             Use the same unique name your teammates use to assign work to you.
@@ -819,18 +862,28 @@ function App() {
             <div className="line wrap">
               <h3>{page} members</h3>
               <i />
-              <Btn icon={I.UserPlus} onClick={() => edit("member")}>
-                Add member
-              </Btn>
-              <Btn icon={I.RefreshCw} onClick={() => edit("sync")}>
-                Sync folder
-              </Btn>
+              {team ? (
+                team.admin && (
+                  <Btn icon={I.UserPlus} onClick={() => go("Settings")}>
+                    Invite member
+                  </Btn>
+                )
+              ) : (
+                <>
+                  <Btn icon={I.UserPlus} onClick={() => edit("member")}>
+                    Add member
+                  </Btn>
+                  <Btn icon={I.RefreshCw} onClick={() => edit("sync")}>
+                    Sync folder
+                  </Btn>
+                </>
+              )}
             </div>
             <div className="row wrap">
               {people(page).map((n) => (
                 <Btn
                   key={n}
-                  disabled={n === name}
+                  disabled={!!team || n === name}
                   onClick={() =>
                     M(of("member", page).find((r) => r.title === n))
                   }
@@ -925,11 +978,11 @@ function App() {
         </select>
       </label>
     );
-    function submit(e) {
+    async function submit(e) {
       e.preventDefault();
       if (k === "import") {
         if (!r.items?.length) return;
-        save(...r.items);
+        if (!(await save(...r.items))) return;
         U(r.items[0].date.slice(0, 7));
         M(null);
         return;
@@ -979,7 +1032,7 @@ function App() {
           )
           .map((t) => ({ ...t, project: item.title }));
       }
-      save(item, ...extra);
+      if (!(await save(item, ...extra))) return;
       M(null);
     }
     function importFile(f) {
@@ -1336,6 +1389,7 @@ function App() {
         <h5>Workspaces</h5>
         {spaces.map(link)}
         <i />
+        {team && <Live team={team} />}
         {link("Settings")}
         <button className="profile" onClick={() => go("Settings")}>
           <Avatar name={name} />
@@ -1388,4 +1442,6 @@ function App() {
     </div>
   );
 }
-createRoot(document.getElementById("root")).render(<App />);
+createRoot(document.getElementById("root")).render(
+  online ? <Team App={App} /> : <App />,
+);

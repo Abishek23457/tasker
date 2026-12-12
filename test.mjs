@@ -5,11 +5,12 @@ const browser = await chromium.launch({
   args: ["--no-sandbox"],
 });
 const p = await browser.newPage({ viewport: { width: 1360, height: 940 } });
-p.setDefaultTimeout(2500);
+p.setDefaultTimeout(8000);
 p.on("pageerror", console.error);
 const server = await (
   await import("vite")
-).preview({ preview: { port: 4180, host: "127.0.0.1" } });
+).createServer({ server: { port: 4180, host: "127.0.0.1" } });
+await server.listen();
 await p.goto(server.resolvedUrls.local[0]);
 await p.waitForSelector(".hero");
 await p.evaluate(() => document.fonts.ready);

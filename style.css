@@ -656,3 +656,174 @@ label select,
     max-width: 55%;
   }
 }
+.signin {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(150deg, #efedff, white 50%, #eeeafc);
+  padding: 16px;
+}
+.signin section {
+  width: min(420px, 100%);
+  padding: 32px;
+  box-shadow: 0 20px 80px #45328a12;
+}
+.signin .logo {
+  margin: 0 0 28px;
+}
+.signin h1 {
+  font-size: 26px;
+}
+.signin button {
+  width: 100%;
+  justify-content: center;
+}
+.signin .primary {
+  margin-top: 6px;
+  padding: 13px;
+}
+[role="alert"] {
+  color: #b03143;
+}
+.live {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-weight: 550;
+  color: #18866e;
+  font-size: 13px;
+  padding: 12px 15px;
+}
+.live.offline {
+  color: #ae6715;
+}
+.event {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.event small {
+  display: block;
+  margin-top: 4px;
+}
+.teamnotice {
+  z-index: 10;
+  bottom: auto;
+  top: 14px;
+  max-width: 80%;
+  overflow-wrap: anywhere;
+}
+.teamnotice:hover {
+  background: #403b5e;
+}
+.access {
+  margin-top: 12px;
+}
+code {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+@media (max-width: 700px) {
+  article {
+    display: block;
+    padding: 12px;
+  }
+  article > *,
+  .grid > * {
+    margin-bottom: 14px;
+    min-width: 0;
+  }
+  .grid {
+    display: block;
+  }
+  header {
+    gap: 8px;
+    font-size: 14px;
+  }
+  .hero {
+    background-size: 100% 100%;
+    padding: 14px;
+  }
+  .hero h1 {
+    font-size: 20px;
+    max-width: 65%;
+    overflow-wrap: anywhere;
+  }
+  .hero p {
+    font-size: 12px;
+  }
+  section {
+    padding: 12px;
+  }
+  .task {
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .task .title {
+    font-size: 12px;
+  }
+  .times {
+    min-width: 56px;
+    font-size: 11px;
+  }
+  .tag {
+    width: 9px;
+    height: 9px;
+    font-size: 0;
+    overflow: hidden;
+    background: var(--dot);
+    padding: 0;
+  }
+  .tag:before {
+    display: none;
+  }
+  .week {
+    gap: 1px;
+  }
+  .week button {
+    font-size: 11px;
+  }
+  .week b {
+    font-size: 14px;
+  }
+  .compact main {
+    margin: 0;
+  }
+  .compact nav {
+    width: 78%;
+  }
+  .compact header button:first-child {
+    position: fixed;
+    right: 10px;
+    top: 20px;
+    background: white;
+    padding: 8px;
+    z-index: 4;
+  }
+  .modal {
+    padding: 15px;
+  }
+  .numbers,
+  .entry,
+  .line {
+    flex-wrap: wrap;
+    gap: 9px;
+  }
+  .numbers b {
+    font-size: 15px;
+  }
+  .title {
+    min-width: 65px;
+  }
+  .entry {
+    overflow-wrap: anywhere;
+  }
+  .pair {
+    flex-wrap: wrap;
+  }
+  .pair label {
+    min-width: 114px;
+  }
+}

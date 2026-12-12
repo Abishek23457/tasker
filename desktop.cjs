@@ -16,7 +16,45 @@ app.whenReady().then(() => {
   });
   win.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
   win.webContents.on("will-navigate", (e) => e.preventDefault());
-  ipcMain.handle("exchange", async (_, scope, records) => {
+  ipcMain.handle("connect", async (event, address) => {
+    if (event.sender !== win.webContents) throw Error();
+    const url = new URL(address);
+    if (
+      url.username ||
+      url.password ||
+      url.pathname !== "/" ||
+      !(
+        url.protocol === "https:" ||
+        (url.protocol === "http:" &&
+          ["localhost", "127.0.0.1"].includes(url.hostname))
+      )
+    )
+      throw Error();
+    const remote = new BrowserWindow({
+      width: 1400,
+      height: 940,
+      autoHideMenuBar: true,
+      webPreferences: {
+        sandbox: true,
+        contextIsolation: true,
+        nodeIntegration: false,
+        partition: "persist:team",
+      },
+    });
+    remote.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
+    for (const action of ["will-navigate", "will-redirect"])
+      remote.webContents.on(action, (e, dest) => {
+        if (new URL(dest).origin !== url.origin) e.preventDefault();
+      });
+    try {
+      await remote.loadURL(url.origin);
+    } catch (e) {
+      remote.close();
+      throw e;
+    }
+  });
+  ipcMain.handle("exchange", async (event, scope, records) => {
+    if (event?.sender !== win.webContents) throw Error("Not local");
     if (!["Home", "Company"].includes(scope)) throw Error("Unknown space");
     const { filePaths, canceled } = await dialog.showOpenDialog(win, {
       title: "Select your shared " + scope + " folder",

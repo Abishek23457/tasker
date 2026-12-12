@@ -4,10 +4,11 @@
   "description": "",
   "main": "desktop.cjs",
   "scripts": {
-    "test": "node sync-test.cjs && node test.mjs",
+    "test": "node sync-test.cjs && node test.mjs && node team-test.mjs",
     "build": "vite build --base=./",
     "dev": "vite",
-    "start": "npx electron@39.2.3 ."
+    "start": "npx electron@39.2.3 .",
+    "serve": "node server.mjs"
   },
   "keywords": [],
   "author": "",
