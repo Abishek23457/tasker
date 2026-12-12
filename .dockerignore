@@ -1,8 +1,9 @@
 *
 !package*.json
-!*.jsx
-!style.css
-!public/
-!public/**
-!index.html
-!server.mjs
+!vite.config.mjs
+!apps/
+!apps/web/
+!apps/web/**
+!apps/server/
+!apps/server/src/
+!apps/server/src/*.mjs

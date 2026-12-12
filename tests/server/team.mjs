@@ -6,7 +6,7 @@ import { once } from "node:events";
 import { tmpdir } from "node:os";
 const folder = mkdtempSync(tmpdir() + "/team-");
 async function start(port) {
-  const child = spawn(process.execPath, ["server.mjs"], {
+  const child = spawn(process.execPath, ["apps/server/src/server.mjs"], {
     env: {
       ...process.env,
       DATA_DIR: folder,

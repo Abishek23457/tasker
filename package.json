@@ -2,13 +2,14 @@
   "name": "orbit",
   "version": "1.0.0",
   "description": "",
-  "main": "desktop.cjs",
+  "main": "apps/desktop/src/main.cjs",
   "scripts": {
-    "test": "node sync-test.cjs && node test.mjs && node team-test.mjs",
+    "test": "node tests/desktop/folder-sync.cjs && node tests/web/planner.mjs && node tests/server/team.mjs",
     "build": "vite build --base=./",
     "dev": "vite",
     "start": "npx electron@39.2.3 .",
-    "serve": "node server.mjs"
+    "serve": "node apps/server/src/server.mjs",
+    "package:desktop": "bash scripts/package-desktop.sh"
   },
   "keywords": [],
   "author": "",

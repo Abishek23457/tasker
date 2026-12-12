@@ -2,7 +2,7 @@
 
 Plan your day, assign work and track expenses together. One internal server serves the website, stores records in SQLite and sends live updates to browsers and connected desktop windows. There are no subscriptions or public signups.
 
-![Orbit desktop planner with example tasks](Orbit.png)
+![Orbit desktop planner with example tasks](docs/images/Orbit.png)
 
 ## Deploy the team server
 
@@ -56,6 +56,47 @@ Use separate trusted shared directories for Home and Company, for example folder
 
 Finance uses INR. Import CSV with Date,Description,Amount,Category headers. Use YYYY-MM-DD dates and signed numbers, negative for expenses. Category is optional. The import skips matches by date, description and amount against existing entries. Export the personal ledger periodically. Monthly budgets are separate. Home splits costs equally across selected members and tracks repayments separately. There is no bank connection or payment processing.
 
+## Project structure
+
+```text
+apps/
+  web/
+    index.html                Browser and Electron page
+    public/hills.svg          Dashboard artwork
+    src/
+      main.jsx                Planner, finances and navigation
+      team.jsx                Sign-in, invitations and live updates
+      style.css               Shared interface styles
+  desktop/
+    src/
+      main.cjs                Electron windows and folder sync
+      preload.cjs             Bridge between the UI and Electron
+  server/
+    src/server.mjs            HTTP API, sessions, SQLite and live events
+tests/
+  web/planner.mjs             Standalone planner workflows
+  desktop/folder-sync.cjs     Electron paths and folder exchange
+  server/team.mjs             Two-account collaboration and access checks
+scripts/
+  package-desktop.sh          Linux and Windows packaging
+  generate-landscape.py       Dashboard artwork generator
+docs/images/                  Screenshots
+```
+
+The root package.json and lockfile manage dependencies for all three apps. Vite builds apps/web into the root dist directory. Electron loads that bundle locally, and the Node server serves it over HTTP. The database stays in data by default or in the Docker volume. Both data and dist are excluded from Git.
+
 ## Development
 
-Use Node 24 and npm ci. Run npm run dev for standalone UI development without the server, npm run build then npm start for Electron. npm test after building runs the sync handler with a simulated folder picker and UI tests in headless Chromium. Set CHROME if Chromium is outside /usr/bin/chromium. Run bash package.sh on Linux with curl, zip, unzip and GNU tar for both releases.
+Run these commands from the repository root with Node.js 24.
+
+| Command | Purpose |
+| --- | --- |
+| `npm ci` | Install locked dependencies |
+| `npm run dev` | Develop the standalone interface with local sample data |
+| `npm run build` | Compile the shared interface before running the server, desktop or tests |
+| `npm run serve` | Start the team server |
+| `npm start` | Launch Electron |
+| `npm test` | Run the desktop, standalone and team tests |
+| `npm run package:desktop` | Build the Windows and Linux archives |
+
+Tests use a simulated Electron folder picker, a temporary SQLite database and headless Chromium. Set CHROME if Chromium is outside /usr/bin/chromium. Desktop packaging runs on Linux with curl, zip, unzip and GNU tar. The original `bash package.sh` command still works.
