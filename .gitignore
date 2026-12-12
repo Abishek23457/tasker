@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.npmrc
+.env*
+*.zip
+*.tar.gz
+SHA256SUMS
